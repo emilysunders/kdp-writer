@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KDP Niche & Keyword Lab — Recherche de mots-clés et niches rentables</title>
+<style>
+  :root{
+    --bg:#f5f7fb; --panel:#ffffff; --ink:#1f2733; --soft:#5b6675; --line:#e4e9f2;
+    --brand:#3a5bd9; --brand-dark:#2c46ad; --brand-soft:#eaeefb;
+    --green:#1f8a55; --green-bg:#e4f4ea; --amber:#a9700f; --amber-bg:#fbf1dc;
+    --red:#c23b34; --red-bg:#fbe7e5; --violet:#6a3fb5; --violet-bg:#efe8fb;
+    --shadow:0 1px 2px rgba(20,30,60,.05),0 10px 30px rgba(20,30,60,.06);
+    --radius:14px;
+    --font:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    --mono:"SF Mono",Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{font-family:var(--font);background:var(--bg);color:var(--ink);line-height:1.5;-webkit-font-smoothing:antialiased}
+  header.bar{background:linear-gradient(135deg,var(--brand-dark),var(--brand));color:#fff;padding:14px 22px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50;box-shadow:var(--shadow)}
+  .brand{display:flex;align-items:center;gap:12px}
+  .brand .logo{width:40px;height:40px;border-radius:10px;background:rgba(255,255,255,.16);display:grid;place-items:center;font-size:21px}
+  .brand h1{font-size:17px;margin:0;font-weight:700}
+  .brand p{font-size:12px;margin:0;opacity:.85}
+  .bar .acts{display:flex;gap:8px}
+  .bar button{background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.25);padding:8px 14px;border-radius:8px;cursor:pointer;font-size:13px;font-weight:600}
+  .bar button:hover{background:rgba(255,255,255,.26)}
+
+  nav.tabs{display:flex;gap:2px;padding:0 18px;background:var(--panel);border-bottom:1px solid var(--line);position:sticky;top:68px;z-index:40;overflow-x:auto}
+  nav.tabs button{background:none;border:none;padding:14px 15px;cursor:pointer;font-size:14px;font-weight:600;color:var(--soft);border-bottom:3px solid transparent;white-space:nowrap;display:flex;gap:7px;align-items:center}
+  nav.tabs button:hover{color:var(--ink)}
+  nav.tabs button.active{color:var(--brand-dark);border-bottom-color:var(--brand)}
+
+  main{max-width:1200px;margin:0 auto;padding:24px 20px 90px}
+  .view{display:none;animation:f .25s ease}
+  .view.active{display:block}
+  @keyframes f{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:22px;box-shadow:var(--shadow);margin-bottom:20px}
+  .card h2{margin:0 0 4px;font-size:18px}
+  .card .sub{color:var(--soft);font-size:13px;margin:0 0 16px}
+  .card h3{font-size:14px;margin:20px 0 10px;color:var(--brand-dark);text-transform:uppercase;letter-spacing:.5px}
+
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+  @media(max-width:780px){.grid2,.grid3{grid-template-columns:1fr}}
+
+  label.fld{display:block;margin-bottom:14px}
+  label.fld span{display:block;font-size:13px;font-weight:600;margin-bottom:6px}
+  label.fld small{font-weight:400;color:var(--soft)}
+  input[type=text],input[type=number],select,textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:9px;font-size:14px;font-family:var(--font);background:#fff;color:var(--ink)}
+  input:focus,select:focus,textarea:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 3px var(--brand-soft)}
+  textarea{resize:vertical;line-height:1.5}
+
+  .btn{background:var(--brand);color:#fff;border:none;padding:11px 18px;border-radius:9px;cursor:pointer;font-size:14px;font-weight:600;display:inline-flex;align-items:center;gap:8px}
+  .btn:hover{background:var(--brand-dark)}
+  .btn:active{transform:translateY(1px)}
+  .btn.ghost{background:var(--brand-soft);color:var(--brand-dark)}
+  .btn.ghost:hover{background:#dde4fa}
+  .btn.sm{padding:7px 12px;font-size:13px}
+  .btn-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+  .chip{font-size:12.5px;padding:6px 12px;border-radius:20px;border:1px solid var(--line);background:#fff;cursor:pointer;user-select:none;font-weight:600;color:var(--soft)}
+  .chip.on{background:var(--brand-soft);color:var(--brand-dark);border-color:var(--brand)}
+
+  table{width:100%;border-collapse:collapse;font-size:13.5px}
+  th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line)}
+  th{font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:var(--soft);cursor:pointer;user-select:none}
+  tbody tr:hover{background:#fafbff}
+  .tag{display:inline-block;font-size:11px;font-weight:700;padding:2px 9px;border-radius:20px}
+  .tag.info{background:var(--brand-soft);color:var(--brand-dark)}
+  .tag.comm{background:var(--violet-bg);color:var(--violet)}
+  .tag.trans{background:var(--green-bg);color:var(--green)}
+  .tag.nav{background:var(--amber-bg);color:var(--amber)}
+
+  .score-badge{font-weight:800;font-size:13px;padding:3px 10px;border-radius:8px;display:inline-block;min-width:42px;text-align:center}
+  .sc-ex{background:var(--green-bg);color:var(--green)}
+  .sc-good{background:var(--brand-soft);color:var(--brand-dark)}
+  .sc-mid{background:var(--amber-bg);color:var(--amber)}
+  .sc-low{background:var(--red-bg);color:var(--red)}
+
+  .meter{height:9px;border-radius:10px;background:var(--line);overflow:hidden}
+  .meter>div{height:100%;border-radius:10px;transition:width .5s}
+
+  .result-grid{display:grid;grid-template-columns:1.1fr 1fr;gap:20px}
+  @media(max-width:860px){.result-grid{grid-template-columns:1fr}}
+  .bigscore{text-align:center;padding:18px;border-radius:14px;border:1px solid var(--line)}
+  .bigscore .v{font-size:54px;font-weight:800;line-height:1}
+  .bigscore .verdict{font-size:15px;font-weight:700;margin-top:6px}
+  .bigscore .desc{font-size:13px;color:var(--soft);margin-top:6px}
+  .subscore{margin-bottom:14px}
+  .subscore .lbl{display:flex;justify-content:space-between;font-size:13px;font-weight:600;margin-bottom:5px}
+  .subscore .lbl b{font-weight:800}
+
+  .hint{font-size:12.5px;color:var(--soft);background:var(--brand-soft);border-radius:9px;padding:11px 13px;margin-top:8px}
+  .toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+  .pill{display:inline-block;font-size:11px;font-weight:700;padding:3px 10px;border-radius:20px;background:var(--brand-soft);color:var(--brand-dark)}
+  .stat-row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+  @media(max-width:680px){.stat-row{grid-template-columns:1fr 1fr}}
+  .stat{background:#fff;border:1px solid var(--line);border-radius:11px;padding:13px;text-align:center}
+  .stat .n{font-size:22px;font-weight:800;color:var(--brand-dark)}
+  .stat .l{font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:var(--soft);margin-top:3px}
+  .empty{text-align:center;color:var(--soft);padding:34px 16px;font-size:14px}
+  .prompt-box{position:relative;background:#f3f6fc;border:1px solid var(--line);border-radius:11px;padding:16px;margin-top:12px}
+  .prompt-box pre{margin:0;white-space:pre-wrap;word-wrap:break-word;font-family:var(--mono);font-size:12.5px;line-height:1.6;max-height:440px;overflow:auto}
+  .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(120%);background:var(--ink);color:#fff;padding:12px 22px;border-radius:10px;font-size:14px;font-weight:600;z-index:100;transition:transform .3s}
+  .toast.show{transform:translateX(-50%) translateY(0)}
+  .filter-bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+  .filter-bar input,.filter-bar select{width:auto;min-width:150px}
+  .note{font-size:12px;color:var(--soft);font-style:italic}
+  details{border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin-bottom:10px;background:#fff}
+  details summary{cursor:pointer;font-weight:600}
+  .render h3{text-transform:none;color:var(--ink)}
+  .render p{font-size:14px}
+</style>
+</head>
+<body>
+
+<header class="bar">
+  <div class="brand">
+    <div class="logo">🔎</div>
+    <div><h1>KDP Niche & Keyword Lab</h1><p>Mots-clés, intentions, demande & niches rentables pour Amazon KDP</p></div>
+  </div>
+  <div class="acts">
+    <button id="btnSave">💾 Sauvegarder</button>
+    <button id="btnReset">↺ Réinitialiser</button>
+  </div>
+</header>
+
+<nav class="tabs" id="tabs">
+  <button data-tab="kw" class="active">🔑 Générateur de mots-clés</button>
+  <button data-tab="intent">🎯 Intention de recherche</button>
+  <button data-tab="niche">▪ Évaluateur de niche</button>
+  <button data-tab="explorer">🧭 Explorateur de niches</button>
+  <button data-tab="prompt">· Prompt de recherche</button>
+  <button data-tab="guide">▪ Méthode</button>
+</nav>
+
+<main>
+
+<!-- ============== KEYWORD GENERATOR ============== -->
+<section class="view active" id="view-kw">
+  <div class="card">
+    <h2>Générateur de mots-clés longue traîne</h2>
+    <p class="sub">Pars d'un mot-clé racine. L'outil génère des centaines de variantes longue traîne adaptées à Amazon KDP, classées par intention. Vérifie ensuite la demande réelle dans la barre de recherche Amazon.</p>
+    <div class="grid2">
+      <label class="fld"><span>Mot-clé racine <small>(sujet de ton livre)</small></span>
+        <input type="text" id="kw-seed" placeholder="Ex : gestion du temps, aquarelle, clavier piano"></label>
+      <label class="fld"><span>Mot(s) racine secondaire(s) <small>(optionnel, séparés par des virgules)</small></span>
+        <input type="text" id="kw-seed2" placeholder="Ex : productivité, organisation"></label>
+    </div>
+
+    <h3>Familles de modificateurs à combiner</h3>
+    <div id="kw-cats"></div>
+
+    <div class="btn-row" style="margin-top:14px">
+      <button class="btn" id="kw-gen">⚙️ Générer les mots-clés</button>
+      <button class="btn ghost" id="kw-all">Tout cocher</button>
+      <button class="btn ghost" id="kw-none">Tout décocher</button>
+    </div>
+  </div>
+
+  <div class="card" id="kw-results" style="display:none">
+    <div class="toolbar">
+      <span class="pill" id="kw-count">0 mots-clés</span>
+      <select id="kw-filter"><option value="all">Toutes intentions</option><option value="info">Informationnelle</option><option value="comm">Commerciale</option><option value="trans">Transactionnelle</option></select>
+      <input type="text" id="kw-search" placeholder="Filtrer…" style="flex:1;min-width:140px">
+      <button class="btn sm ghost" id="kw-copy">▪ Copier</button>
+      <button class="btn sm ghost" id="kw-csv">⬇ CSV</button>
+    </div>
+    <div style="max-height:520px;overflow:auto">
+      <table id="kw-table"><thead><tr><th data-s="kw">Mot-clé</th><th data-s="words">Mots</th><th data-s="intent">Intention</th><th data-s="len">Longueur</th></tr></thead><tbody></tbody></table>
+    </div>
+  </div>
+</section>
+
+<!-- ============== INTENT ============== -->
+<section class="view" id="view-intent">
+  <div class="card">
+    <h2>Analyse d'intention de recherche</h2>
+    <p class="sub">Colle une liste de mots-clés (un par ligne). L'outil classe chacun par intention et propose un angle de contenu adapté pour ton livre KDP.</p>
+    <textarea id="in-input" rows="6" placeholder="comment apprendre l'aquarelle&#10;meilleur livre aquarelle débutant&#10;aquarelle pas cher&#10;cahier d'exercices aquarelle"></textarea>
+    <div class="btn-row" style="margin-top:12px">
+      <button class="btn" id="in-run">🎯 Analyser</button>
+      <button class="btn ghost" id="in-csv">⬇ CSV</button>
+    </div>
+  </div>
+  <div class="card" id="in-results" style="display:none">
+    <div class="stat-row" id="in-stats"></div>
+    <div style="max-height:480px;overflow:auto">
+      <table id="in-table"><thead><tr><th>Mot-clé</th><th>Intention</th><th>Angle de contenu suggéré</th></tr></thead><tbody></tbody></table>
+    </div>
+  </div>
+</section>
+
+<!-- ============== NICHE EVALUATOR ============== -->
+<section class="view" id="view-niche">
+  <div class="card">
+    <h2>Évaluateur de niche : rentabilité &amp; saturation</h2>
+    <p class="sub">Saisis les données relevées sur Amazon pour ton mot-clé (page 1 des résultats). L'outil calcule un score d'opportunité combinant demande, concurrence, ancrage des concurrents et rentabilité. Les scores sont des estimations indicatives, pas une garantie de ventes.</p>
+    <label class="fld"><span>Mot-clé / niche évalué(e)</span><input type="text" id="nv-name" placeholder="Ex : carnet de gratitude pour ados"></label>
+    <div class="grid3">
+      <label class="fld"><span>Meilleur rang des ventes (BSR) du top vendeur <small>plus bas = plus de demande</small></span><input type="number" id="nv-bsr" min="1" placeholder="Ex : 25000"></label>
+      <label class="fld"><span>Nombre de résultats pour ce mot-clé <small>concurrence</small></span><input type="number" id="nv-results" min="0" placeholder="Ex : 2000"></label>
+      <label class="fld"><span>Avis moyens du top 10 <small>ancrage des concurrents</small></span><input type="number" id="nv-reviews" min="0" placeholder="Ex : 150"></label>
+    </div>
+    <div class="grid3">
+      <label class="fld"><span>Prix de vente envisagé ($)</span><input type="number" id="nv-price" min="0" step="0.01" value="9.99"></label>
+      <label class="fld"><span>Type de livre</span>
+        <select id="nv-type">
+          <option value="ebook">Ebook Kindle (70%)</option>
+          <option value="paperback" selected>Broché (60% - impression)</option>
+          <option value="lowcontent">Low / no content (broché)</option>
+        </select></label>
+      <label class="fld"><span>Nombre de pages <small>(pour coût d'impression broché)</small></span><input type="number" id="nv-pages" min="1" value="120"></label>
+    </div>
+    <div class="btn-row">
+      <button class="btn" id="nv-run">▪ Calculer l'opportunité</button>
+      <button class="btn ghost" id="nv-add">＋ Enregistrer dans le comparateur</button>
+    </div>
+    <div class="hint">💡 Où trouver ces chiffres : le BSR figure sur la fiche produit (« Classement des meilleures ventes »). Le nombre de résultats s'affiche en haut de la page de recherche Amazon. Les avis se lisent sous chaque livre du top 10.</div>
+  </div>
+
+  <div class="card" id="nv-out" style="display:none">
+    <div class="result-grid">
+      <div>
+        <div class="bigscore" id="nv-big"></div>
+        <p class="note" style="margin-top:12px" id="nv-royalty"></p>
+      </div>
+      <div id="nv-subs"></div>
+    </div>
+  </div>
+
+  <div class="card" id="nv-compare" style="display:none">
+    <div class="toolbar"><h2 style="margin:0;flex:1">Comparateur de niches</h2><button class="btn sm ghost" id="nv-csv">⬇ CSV</button><button class="btn sm ghost" id="nv-clear">Vider</button></div>
+    <div style="overflow:auto"><table id="nv-ctable"><thead><tr><th>Niche</th><th>Opportunité</th><th>Demande</th><th>Concur.</th><th>Ancrage</th><th>Rentab.</th><th>Royalté/vente</th><th></th></tr></thead><tbody></tbody></table></div>
+  </div>
+</section>
+
+<!-- ============== EXPLORER ============== -->
+<section class="view" id="view-explorer">
+  <div class="card">
+    <h2>Explorateur de niches KDP</h2>
+    <p class="sub">Base de catégories et sous-niches couramment exploitées sur KDP, avec une estimation indicative de la demande, de la saturation et du potentiel. À utiliser comme point de départ : valide toujours avec des données réelles dans l'évaluateur.</p>
+    <div class="filter-bar">
+      <input type="text" id="ex-search" placeholder="Rechercher une niche…">
+      <select id="ex-cat"><option value="all">Toutes les catégories</option></select>
+      <select id="ex-sort">
+        <option value="potential">Trier : Potentiel</option>
+        <option value="demand">Trier : Demande</option>
+        <option value="saturation">Trier : Saturation (faible d'abord)</option>
+      </select>
+    </div>
+    <div style="overflow:auto"><table id="ex-table"><thead><tr><th>Sous-niche</th><th>Catégorie</th><th>Demande</th><th>Saturation</th><th>Potentiel</th><th>Format conseillé</th></tr></thead><tbody></tbody></table></div>
+    <p class="note" style="margin-top:10px">Estimations indicatives fondées sur des tendances générales du marché de l'auto-édition. Elles ne constituent pas une promesse de résultats.</p>
+  </div>
+</section>
+
+<!-- ============== PROMPT ============== -->
+<section class="view" id="view-prompt">
+  <div class="card">
+    <h2>Prompt de recherche approfondie</h2>
+    <p class="sub">Génère un brief structuré à coller dans ton outil d'IA pour explorer un sujet : sous-niches, angles, mots-clés, intentions et critères de rentabilité. Sans API : copier / coller.</p>
+    <div class="grid2">
+      <label class="fld"><span>Sujet / thématique de départ</span><input type="text" id="pr-topic" placeholder="Ex : la méditation pour débutants"></label>
+      <label class="fld"><span>Marché cible</span><input type="text" id="pr-market" value="Amazon.fr (lecteurs francophones)"></label>
+    </div>
+    <div class="btn-row"><button class="btn" id="pr-build">⚙️ Générer le prompt</button><button class="btn ghost" id="pr-copy">▪ Copier</button></div>
+    <div class="prompt-box"><pre id="pr-out">Renseigne un sujet puis génère le prompt.</pre></div>
+  </div>
+</section>
+
+<!-- ============== GUIDE ============== -->
+<section class="view" id="view-guide">
+  <div class="card render">
+    <h2>Méthode de recherche en 6 étapes</h2>
+    <p class="sub">Comment combiner les modules de cet outil pour trouver une niche porteuse et peu saturée.</p>
+    <details open><summary>1. Trouver des idées de mots-clés</summary><p>Dans le <b>Générateur</b>, pars d'un sujet large et coche plusieurs familles de modificateurs. Tu obtiens des dizaines de variantes longue traîne. La longue traîne est souvent moins concurrentielle et révèle des intentions précises.</p></details>
+    <details><summary>2. Vérifier la demande réelle sur Amazon</summary><p>Copie les mots-clés et tape-les dans la barre de recherche Amazon. Observe les suggestions d'auto-complétion (signe de demande) et le nombre de résultats affiché (signe de concurrence). Note le BSR du premier vendeur : un BSR bas indique une demande soutenue.</p></details>
+    <details><summary>3. Comprendre l'intention</summary><p>Dans <b>Intention de recherche</b>, classe tes mots-clés. Une niche saine mélange des intentions informationnelles (le lecteur veut apprendre) et transactionnelles (le lecteur veut acheter un format précis).</p></details>
+    <details><summary>4. Évaluer rentabilité et saturation</summary><p>Dans l'<b>Évaluateur de niche</b>, saisis BSR, nombre de résultats, avis moyens du top 10 et prix. Le score d'opportunité te dit si la demande justifie la concurrence et si la marge est intéressante.</p></details>
+    <details><summary>5. Comparer plusieurs niches</summary><p>Enregistre chaque évaluation dans le comparateur, puis classe par score d'opportunité. Privilégie les niches avec forte demande, concurrence modérée, concurrents peu ancrés (peu d'avis) et rentabilité correcte.</p></details>
+    <details><summary>6. Approfondir avec un prompt</summary><p>Utilise le <b>Prompt de recherche</b> pour demander à une IA d'élargir la liste de sous-niches et d'angles éditoriaux, puis reviens valider chaque piste avec des données réelles.</p></details>
+    <h3 class="render">Lecture des scores</h3>
+    <p><b>Demande</b> : dérivée du BSR du meilleur vendeur (plus le rang est bas, plus la demande est forte). <b>Concurrence</b> : dérivée du nombre de résultats (moins il y en a, plus c'est ouvert). <b>Ancrage</b> : dérivé des avis moyens du top 10 (peu d'avis = concurrents vulnérables). <b>Rentabilité</b> : marge estimée par vente selon le format, le prix et le nombre de pages.</p>
+    <p class="note">Tous les indicateurs sont des estimations destinées à orienter la décision. Le marché évolue : aucune méthode ne garantit des ventes.</p>
+  </div>
+</section>
+
+</main>
+<div class="toast" id="toast"></div>
+
+<script>
+const STORE='kdp_kw_lab_v1';
+const $=id=>document.getElementById(id);
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),2200);}
+function clamp(n,a,b){return Math.max(a,Math.min(b,n));}
+function esc(s){return (s||'').replace(/[&<>"']/g,c=>({'&':'&','<':'<','>':'>','"':'"',"'":'''}[c]));}
+
+/* ---------- modifier banks (FR) ---------- */
+const CATS=[
+  {id:'audience',name:'Public',mods:['pour débutants','pour enfants','pour adultes','pour les nuls','pour femmes','pour hommes','pour seniors','pour étudiants','pour professionnels','pour ados','facile pour tous']},
+  {id:'format',name:'Format',mods:['guide','manuel','cahier d\'exercices','livre de poche','journal','carnet','planificateur','méthode','aide-mémoire','classeur','agenda']},
+  {id:'benefit',name:'Bénéfice',mods:['facile','rapide','étape par étape','complet','pratique','simplifié','illustré','en 30 jours','en 7 jours','sans stress','au quotidien']},
+  {id:'level',name:'Niveau',mods:['niveau débutant','niveau intermédiaire','niveau avancé','initiation','perfectionnement','de A à Z','les bases']},
+  {id:'question',name:'Questions',mods:['comment','pourquoi','qu\'est-ce que','par où commencer avec']},
+  {id:'commercial',name:'Commercial',mods:['meilleur','meilleur livre','top','avis','comparatif','le plus efficace']},
+  {id:'transac',name:'Achat',mods:['acheter','prix','pas cher','en français','édition 2026','best-seller']},
+  {id:'occasion',name:'Occasion',mods:['idée cadeau','cadeau','pour offrir','de Noël','d\'anniversaire']}
+];
+function renderCats(){
+  const wrap=$('kw-cats');wrap.innerHTML='';
+  CATS.forEach(c=>{
+    const div=document.createElement('div');div.style.marginBottom='10px';
+    div.innerHTML=`<div style="font-size:13px;font-weight:700;margin-bottom:4px">${c.name} <span class="note">(${c.mods.length})</span></div>`;
+    const chips=document.createElement('div');chips.className='chips';
+    c.mods.forEach(m=>{
+      const sp=document.createElement('span');sp.className='chip on';sp.textContent=m;sp.dataset.cat=c.id;sp.dataset.mod=m;
+      sp.onclick=()=>sp.classList.toggle('on');
+      chips.appendChild(sp);
+    });
+    div.appendChild(chips);wrap.appendChild(div);
+  });
+}
+
+/* ---------- intent classification ---------- */
+function classifyIntent(kw){
+  const k=kw.toLowerCase();
+  if(/\b(acheter|prix|pas cher|commander|pdf|telecharger|télécharger|édition|edition \d|best-?seller)\b/.test(k)) return 'trans';
+  if(/\b(meilleur|meilleure|top|avis|comparatif|vs|le plus|classement)\b/.test(k)) return 'comm';
+  if(/\b(comment|pourquoi|qu'est-ce|quest-ce|guide|apprendre|méthode|methode|tutoriel|bases|astuces|conseils|par où)\b/.test(k)) return 'info';
+  return 'info';
+}
+const INTENT_LABEL={info:'Informationnelle',comm:'Commerciale',trans:'Transactionnelle',nav:'Navigationnelle'};
+const INTENT_CLASS={info:'info',comm:'comm',trans:'trans',nav:'nav'};
+const INTENT_ANGLE={
+  info:'Contenu pédagogique : guide pas à pas, explications, exercices. Idéal pour un livre-méthode.',
+  comm:'Le lecteur compare avant d\'acheter. Soigne titre, sous-titre, couverture et description pour gagner le comparatif.',
+  trans:'Intention d\'achat forte. Optimise le référencement (7 mots-clés KDP) et le prix pour capter la conversion.',
+  nav:'Recherche d\'une marque/titre précis. Peu exploitable pour un nouveau livre.'
+};
+
+/* ---------- keyword generation ---------- */
+let KW=[];
+function genKeywords(){
+  const seeds=[$('kw-seed').value.trim(),...$('kw-seed2').value.split(',').map(s=>s.trim())].filter(Boolean);
+  if(!seeds.length){toast('Saisis au moins un mot-clé racine');return;}
+  const active=[...document.querySelectorAll('#kw-cats .chip.on')].map(c=>({cat:c.dataset.cat,mod:c.dataset.mod}));
+  const set=new Set();
+  seeds.forEach(seed=>{
+    set.add(seed);
+    active.forEach(({cat,mod})=>{
+      if(cat==='question') set.add(`${mod} ${seed}`);
+      else if(cat==='audience'||cat==='level'||cat==='benefit') set.add(`${seed} ${mod}`);
+      else if(cat==='format') { set.add(`${mod} ${seed}`); set.add(`${seed} ${mod}`); }
+      else if(cat==='commercial') set.add(`${mod} ${seed}`);
+      else if(cat==='transac') set.add(`${seed} ${mod}`);
+      else if(cat==='occasion') set.add(`${seed} ${mod}`);
+    });
+  });
+  // a few double combinations: format + audience
+  const fmts=active.filter(a=>a.cat==='format').slice(0,4);
+  const auds=active.filter(a=>a.cat==='audience').slice(0,4);
+  seeds.forEach(seed=>fmts.forEach(f=>auds.forEach(a=>set.add(`${f.mod} ${seed} ${a.mod}`))));
+  KW=[...set].map(k=>({kw:k,words:k.split(/\s+/).length,intent:classifyIntent(k),len:k.length}));
+  renderKW();
+  $('kw-results').style.display='block';
+  toast(`${KW.length} mots-clés générés`);
+}
+let kwSort={k:'words',dir:1};
+function renderKW(){
+  const f=$('kw-filter').value, q=$('kw-search').value.toLowerCase();
+  let rows=KW.filter(r=>(f==='all'||r.intent===f)&&r.kw.toLowerCase().includes(q));
+  rows.sort((a,b)=>{const x=a[kwSort.k],y=b[kwSort.k];return (x>y?1:x<y?-1:0)*kwSort.dir;});
+  $('kw-count').textContent=`${rows.length} mots-clés`;
+  const tb=$('kw-table').querySelector('tbody');
+  tb.innerHTML=rows.map(r=>`<tr><td>${esc(r.kw)}</td><td>${r.words}</td><td><span class="tag ${INTENT_CLASS[r.intent]}">${INTENT_LABEL[r.intent]}</span></td><td>${r.len}</td></tr>`).join('');
+}
+
+/* ---------- intent tab ---------- */
+function runIntent(){
+  const lines=$('in-input').value.split('
+').map(s=>s.trim()).filter(Boolean);
+  if(!lines.length){toast('Colle au moins un mot-clé');return;}
+  const rows=lines.map(k=>({kw:k,intent:classifyIntent(k)}));
+  const counts={info:0,comm:0,trans:0,nav:0};rows.forEach(r=>counts[r.intent]++);
+  $('in-stats').innerHTML=Object.keys(INTENT_LABEL).map(k=>`<div class="stat"><div class="n">${counts[k]}</div><div class="l">${INTENT_LABEL[k]}</div></div>`).join('');
+  $('in-table').querySelector('tbody').innerHTML=rows.map(r=>`<tr><td>${esc(r.kw)}</td><td><span class="tag ${INTENT_CLASS[r.intent]}">${INTENT_LABEL[r.intent]}</span></td><td style="font-size:12.5px;color:var(--soft)">${INTENT_ANGLE[r.intent]}</td></tr>`).join('');
+  $('in-results').style.display='block';
+  window._intentRows=rows;
+}
+
+/* ---------- niche evaluator ---------- */
+function royaltyPerSale(price,type,pages){
+  if(type==='ebook'){ // 70% band 2.99-9.99 else 35%
+    const rate=(price>=2.99&&price<=9.99)?0.70:0.35;
+    return price*rate;
+  }
+  // paperback / low content: 60% - printing cost
+  const printing=0.85 + Math.max(0,pages)*0.012; // approx BW impression
+  return Math.max(0, price*0.60 - printing);
+}
+function scoreNiche(d){
+  const bsr=Math.max(1,d.bsr||999999);
+  const results=Math.max(1,d.results||1);
+  const reviews=Math.max(0,d.reviews||0);
+  // demand: bsr 1k=100,10k=72,100k=44,1M=16
+  const demand=clamp(100-(Math.log10(bsr)-3)*28,2,100);
+  // competition ease: fewer results better. 100res->~75, 1k->58, 10k->41, 100k->24
+  const compEase=clamp(100-(Math.log10(results))*16.5-8,2,100);
+  // review ease: low avg reviews of top10 = easier. 10->~70,100->55,1000->40,5000->30
+  const revEase=clamp(95-Math.log10(reviews+1)*22,2,100);
+  // profitability: royalty per sale scaled (0$->0, ~6$+->100)
+  const roy=royaltyPerSale(d.price,d.type,d.pages);
+  const profit=clamp(roy/6*100,2,100);
+  const overall=Math.round(demand*0.35+compEase*0.25+revEase*0.20+profit*0.20);
+  return {demand:Math.round(demand),compEase:Math.round(compEase),revEase:Math.round(revEase),profit:Math.round(profit),overall,roy};
+}
+function scoreClass(v){return v>=75?'sc-ex':v>=60?'sc-good':v>=45?'sc-mid':'sc-low';}
+function scoreColor(v){return v>=75?'var(--green)':v>=60?'var(--brand)':v>=45?'var(--amber)':'var(--red)';}
+function verdict(v){
+  if(v>=75)return['Opportunité forte','Demande soutenue face à une concurrence abordable. Niche à creuser en priorité.'];
+  if(v>=60)return['Bonne opportunité','Équilibre favorable. Une bonne exécution (titre, couverture, contenu) peut faire la différence.'];
+  if(v>=45)return['Opportunité modérée','Marché jouable mais exigeant. Cherche un angle différenciant ou une sous-niche plus précise.'];
+  return['Niche difficile','Demande faible ou concurrence très installée. Affine le mot-clé ou explore une autre piste.'];
+}
+function readNiche(){
+  return {name:$('nv-name').value.trim()||'Niche sans nom',
+    bsr:+$('nv-bsr').value,results:+$('nv-results').value,reviews:+$('nv-reviews').value,
+    price:+$('nv-price').value,type:$('nv-type').value,pages:+$('nv-pages').value};
+}
+function runNiche(){
+  const d=readNiche();
+  if(!d.bsr||!d.results){toast('Renseigne au moins le BSR et le nombre de résultats');return;}
+  const s=scoreNiche(d);
+  const [vTitle,vDesc]=verdict(s.overall);
+  $('nv-big').innerHTML=`<div class="v" style="color:${scoreColor(s.overall)}">${s.overall}</div><div class="verdict" style="color:${scoreColor(s.overall)}">${vTitle}</div><div class="desc">${vDesc}</div>`;
+  $('nv-royalty').textContent=`Royalté estimée par vente : ${s.roy.toFixed(2)} $ — pour rentabiliser, vise un volume de ventes réaliste plutôt qu'un gain immédiat.`;
+  const subs=[['Demande',s.demand],['Concurrence (ouverture)',s.compEase],['Concurrents vulnérables',s.revEase],['Rentabilité',s.profit]];
+  $('nv-subs').innerHTML=subs.map(([l,v])=>`<div class="subscore"><div class="lbl"><span>${l}</span><b style="color:${scoreColor(v)}">${v}</b></div><div class="meter"><div style="width:${v}%;background:${scoreColor(v)}"></div></div></div>`).join('');
+  $('nv-out').style.display='block';
+  window._lastNiche={d,s};
+  return {d,s};
+}
+let COMPARE=[];
+function addCompare(){
+  const r=window._lastNiche||runNiche();
+  if(!r)return;
+  COMPARE.push({name:r.d.name,...r.s});
+  renderCompare();save(true);
+  toast('Ajouté au comparateur');
+}
+function renderCompare(){
+  if(!COMPARE.length){$('nv-compare').style.display='none';return;}
+  $('nv-compare').style.display='block';
+  COMPARE.sort((a,b)=>b.overall-a.overall);
+  $('nv-ctable').querySelector('tbody').innerHTML=COMPARE.map((r,i)=>`<tr>
+    <td>${esc(r.name)}</td>
+    <td><span class="score-badge ${scoreClass(r.overall)}">${r.overall}</span></td>
+    <td>${r.demand}</td><td>${r.compEase}</td><td>${r.revEase}</td><td>${r.profit}</td>
+    <td>${r.roy.toFixed(2)} $</td>
+    <td><span class="chip" data-rm="${i}" style="padding:3px 9px">✕</span></td></tr>`).join('');
+}
+
+/* ---------- niche explorer DB ---------- */
+const NICHES=[
+  ['Développement personnel','Carnet de gratitude guidé',4,3,'Carnet / journal'],
+  ['Développement personnel','Cahier de confiance en soi pour ados',4,2,'Cahier d\'exercices'],
+  ['Développement personnel','Journal de discipline en 90 jours',4,3,'Journal'],
+  ['Productivité','Planificateur de productivité non daté',5,4,'Planificateur'],
+  ['Productivité','Méthode de gestion du temps pour indépendants',3,3,'Guide'],
+  ['Santé & bien-être','Suivi d\'habitudes santé',4,4,'Carnet'],
+  ['Santé & bien-être','Journal de suivi du sommeil',3,2,'Journal'],
+  ['Santé & bien-être','Guide de respiration anti-stress',3,2,'Guide illustré'],
+  ['Cuisine & régimes','Carnet de recettes vierge à compléter',4,4,'Carnet'],
+  ['Cuisine & régimes','Plan de repas hebdomadaire',4,3,'Planificateur'],
+  ['Cuisine & régimes','Guide de batch cooking débutant',3,2,'Guide'],
+  ['Finances personnelles','Cahier de budget mensuel',5,4,'Cahier'],
+  ['Finances personnelles','Suivi de remboursement de dettes',3,2,'Carnet'],
+  ['Finances personnelles','Guide d\'épargne pour débutants',3,3,'Guide'],
+  ['Loisirs créatifs','Cahier d\'aquarelle pour débutants',4,3,'Cahier d\'exercices'],
+  ['Loisirs créatifs','Carnet de croquis thématique',4,4,'Carnet'],
+  ['Loisirs créatifs','Modèles de lettrage à recopier',3,2,'Cahier'],
+  ['Parentalité','Carnet de bébé première année',4,3,'Journal'],
+  ['Parentalité','Cahier d\'activités calme pour enfants',4,3,'Cahier d\'activités'],
+  ['Parentalité','Guide de routines du soir',2,2,'Guide'],
+  ['Langues','Cahier d\'écriture pour apprendre une langue',3,2,'Cahier'],
+  ['Langues','Carnet de vocabulaire bilingue vierge',3,2,'Carnet'],
+  ['Éducation enfants','Cahier d\'écriture maternelle',5,4,'Cahier d\'activités'],
+  ['Éducation enfants','Cahier de calcul mental',4,4,'Cahier d\'exercices'],
+  ['Éducation enfants','Carnet de lecture suivie',3,2,'Carnet'],
+  ['Spiritualité & pleine conscience','Journal de méditation guidé',3,3,'Journal'],
+  ['Spiritualité & pleine conscience','Carnet d\'intentions et d\'affirmations',3,3,'Carnet'],
+  ['Animaux','Carnet de santé pour chien',3,2,'Carnet'],
+  ['Animaux','Journal de dressage de chiot',3,2,'Journal'],
+  ['Jardinage','Carnet de suivi du potager',3,2,'Carnet'],
+  ['Jardinage','Planificateur de jardin saisonnier',3,2,'Planificateur'],
+  ['Voyage','Carnet de voyage à compléter',4,3,'Carnet'],
+  ['Voyage','Journal de bucket list',3,2,'Journal'],
+  ['Loisirs / jeux','Recueil de grilles de jeux logiques',4,4,'Livre d\'activités'],
+  ['Loisirs / jeux','Carnet de mots croisés thématiques',4,3,'Livre d\'activités'],
+  ['Business','Plan d\'affaires guidé pour micro-entreprise',3,3,'Guide / cahier'],
+  ['Business','Carnet de suivi clients freelance',2,1,'Carnet'],
+  ['Étudiants','Planificateur d\'études et révisions',4,3,'Planificateur'],
+  ['Étudiants','Cahier de prise de notes Cornell',3,2,'Cahier']
+];
+function potential(demand,sat){return clamp(Math.round((demand*20)*0.6 + (100-sat*20)*0.4),0,100);}
+function renderExplorer(){
+  const q=$('ex-search').value.toLowerCase(), cat=$('ex-cat').value, sort=$('ex-sort').value;
+  let rows=NICHES.map(n=>({cat:n[0],name:n[1],demand:n[2],sat:n[3],fmt:n[4],pot:potential(n[2],n[3])}));
+  rows=rows.filter(r=>(cat==='all'||r.cat===cat)&&(r.name.toLowerCase().includes(q)||r.cat.toLowerCase().includes(q)));
+  if(sort==='potential')rows.sort((a,b)=>b.pot-a.pot);
+  if(sort==='demand')rows.sort((a,b)=>b.demand-a.demand);
+  if(sort==='saturation')rows.sort((a,b)=>a.sat-b.sat);
+  const stars=(n,max=5)=>'●'.repeat(n)+'<span style="color:var(--line)">'+'●'.repeat(max-n)+'</span>';
+  $('ex-table').querySelector('tbody').innerHTML=rows.map(r=>`<tr>
+    <td><b>${esc(r.name)}</b></td><td>${esc(r.cat)}</td>
+    <td title="${r.demand}/5" style="color:var(--brand)">${stars(r.demand)}</td>
+    <td title="${r.sat}/5" style="color:var(--amber)">${stars(r.sat)}</td>
+    <td><span class="score-badge ${scoreClass(r.pot)}">${r.pot}</span></td>
+    <td style="font-size:12.5px;color:var(--soft)">${esc(r.fmt)}</td></tr>`).join('');
+}
+function initExplorerCats(){
+  const cats=[...new Set(NICHES.map(n=>n[0]))].sort();
+  $('ex-cat').innerHTML='<option value="all">Toutes les catégories</option>'+cats.map(c=>`<option>${esc(c)}</option>`).join('');
+}
+
+/* ---------- prompt ---------- */
+function buildPrompt(){
+  const topic=$('pr-topic').value.trim()||'[sujet]';
+  const market=$('pr-market').value.trim()||'Amazon';
+  return `Tu es un expert de l'édition Amazon KDP et de la recherche de niches. Aide-moi à explorer le potentiel commercial du sujet suivant pour publier un livre non-fiction : « ${topic} ». Marché visé : ${market}.
+
+Fournis une analyse structurée et réaliste, sans promesse de succès :
+
+1. SOUS-NICHES (8 à 12)
+   Liste des sous-niches précises et exploitables, de la plus large à la plus spécifique (longue traîne). Pour chacune, indique le lecteur cible et le problème résolu.
+
+2. MOTS-CLÉS LONGUE TRAÎNE (20 à 30)
+   Propose des requêtes qu'un acheteur taperait dans la barre Amazon, en variant les intentions (apprendre, comparer, acheter un format précis). Classe-les par intention : informationnelle, commerciale, transactionnelle.
+
+3. ANGLES ÉDITORIAUX DIFFÉRENCIANTS
+   Pour les 3 sous-niches les plus prometteuses, propose un angle unique (format, promesse, public) qui se démarque des livres existants.
+
+4. CRITÈRES DE VALIDATION
+   Rappelle les indicateurs à vérifier manuellement sur Amazon : BSR du meilleur vendeur, nombre de résultats, avis moyens du top 10, prix pratiqués, qualité des couvertures. Indique des seuils indicatifs distinguant une niche ouverte d'une niche saturée.
+
+5. FORMAT ET MONÉTISATION
+   Recommande le ou les formats adaptés (ebook, broché, low content) et une fourchette de prix cohérente, avec une estimation de la marge.
+
+6. RISQUES ET LIMITES
+   Signale les pièges (saturation, saisonnalité, contraintes de conformité KDP, marques déposées à éviter).
+
+Présente le tout de façon claire et nuancée. Rappelle que ces estimations doivent être confirmées par des données réelles avant toute décision.`;
+}
+
+/* ---------- export ---------- */
+function downloadCSV(name,header,rows){
+  const csv=[header.join(','),...rows.map(r=>r.map(c=>{const s=String(c??'');return /[",
+]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;}).join(','))].join('
+');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download=name;document.body.appendChild(a);a.click();a.remove();
+  toast('CSV exporté');
+}
+function copyText(t){navigator.clipboard.writeText(t).then(()=>toast('Copié ✓')).catch(()=>{const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();toast('Copié ✓');});}
+
+/* ---------- persistence ---------- */
+function save(silent){
+  const data={seed:$('kw-seed').value,seed2:$('kw-seed2').value,compare:COMPARE,prTopic:$('pr-topic').value};
+  try{localStorage.setItem(STORE,JSON.stringify(data));if(!silent)toast('Sauvegardé ✓');}
+  catch(e){if(!silent)toast('⚠ Sauvegarde indisponible ici');}
+}
+function load(){
+  let raw=null;try{raw=localStorage.getItem(STORE);}catch(e){return;}
+  if(!raw)return;
+  try{const d=JSON.parse(raw);$('kw-seed').value=d.seed||'';$('kw-seed2').value=d.seed2||'';COMPARE=d.compare||[];if(d.prTopic)$('pr-topic').value=d.prTopic;}catch(e){}
+}
+
+/* ---------- events ---------- */
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button[data-tab]');if(!b)return;
+  document.querySelectorAll('nav.tabs button').forEach(x=>x.classList.remove('active'));b.classList.add('active');
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));$('view-'+b.dataset.tab).classList.add('active');
+  if(b.dataset.tab==='explorer')renderExplorer();
+});
+$('kw-gen').onclick=genKeywords;
+$('kw-all').onclick=()=>{document.querySelectorAll('#kw-cats .chip').forEach(c=>c.classList.add('on'));};
+$('kw-none').onclick=()=>{document.querySelectorAll('#kw-cats .chip').forEach(c=>c.classList.remove('on'));};
+$('kw-filter').onchange=renderKW;$('kw-search').oninput=renderKW;
+$('kw-table').querySelector('thead').addEventListener('click',e=>{const th=e.target.closest('th[data-s]');if(!th)return;const k=th.dataset.s;kwSort.dir=(kwSort.k===k)?-kwSort.dir:1;kwSort.k=k;renderKW();});
+$('kw-copy').onclick=()=>copyText(KW.map(r=>r.kw).join('
+'));
+$('kw-csv').onclick=()=>downloadCSV('mots-cles-kdp.csv',['mot_cle','mots','intention','longueur'],KW.map(r=>[r.kw,r.words,INTENT_LABEL[r.intent],r.len]));
+$('in-run').onclick=runIntent;
+$('in-csv').onclick=()=>{if(!window._intentRows)return toast('Analyse d\'abord');downloadCSV('intentions-kdp.csv',['mot_cle','intention'],window._intentRows.map(r=>[r.kw,INTENT_LABEL[r.intent]]));};
+$('nv-run').onclick=()=>{window._lastNiche=null;runNiche();};
+$('nv-add').onclick=addCompare;
+$('nv-clear').onclick=()=>{COMPARE=[];renderCompare();save(true);};
+$('nv-csv').onclick=()=>downloadCSV('comparateur-niches.csv',['niche','opportunite','demande','concurrence','ancrage','rentabilite','royalte_par_vente'],COMPARE.map(r=>[r.name,r.overall,r.demand,r.compEase,r.revEase,r.profit,r.roy.toFixed(2)]));
+$('nv-ctable').addEventListener('click',e=>{const rm=e.target.closest('[data-rm]');if(rm){COMPARE.splice(+rm.dataset.rm,1);renderCompare();save(true);}});
+$('ex-search').oninput=renderExplorer;$('ex-cat').onchange=renderExplorer;$('ex-sort').onchange=renderExplorer;
+$('pr-build').onclick=()=>{$('pr-out').textContent=buildPrompt();toast('Prompt généré');};
+$('pr-copy').onclick=()=>copyText($('pr-out').textContent);
+$('btnSave').onclick=()=>save();
+$('btnReset').onclick=()=>{if(confirm('Réinitialiser les données enregistrées (mots-clés racines et comparateur) ?')){try{localStorage.removeItem(STORE);}catch(e){}COMPARE=[];renderCompare();$('kw-seed').value='';$('kw-seed2').value='';toast('Réinitialisé');}};
+
+/* ---------- init ---------- */
+function init(){
+  renderCats();initExplorerCats();load();renderCompare();renderExplorer();
+  setInterval(()=>save(true),15000);
+}
+init();
+</script>
+</body>
+</html>
